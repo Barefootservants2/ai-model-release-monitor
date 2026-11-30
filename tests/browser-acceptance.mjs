@@ -212,6 +212,12 @@ await check('insecure and credential-bearing feed links are refused',async()=>{
  const s=await open({releases:[{...product,url:'http://example.test/'},{...product,name:'Credential URL',url:'https://user:pass@example.test/'}]});
  try{await s.page.locator('[data-view="timeline"]').click();assert.equal(await s.page.locator('#releases-body a').count(),0);}finally{await s.context.close();}
 });
+await check('event type filter tolerates label spacing and case',async()=>{
+ const variants=[{...snapshot.events[0],event_id:'spacing-variant',event_type:'API/developer tool'},{...snapshot.events[0],event_id:'case-variant',event_type:'api / Developer Tool'}];
+ const expected=snapshot.events.filter(e=>e.event_type==='API / developer tool').length+variants.length;
+ const s=await open({events:[...snapshot.events,...variants]});
+ try{await s.page.locator('[data-view="changes"]').click();await s.page.locator('#event-type').selectOption('API / developer tool');assert.match(await s.page.locator('#event-status').innerText(),new RegExp(`^${expected} changes`));assert.equal(await s.page.locator('#event-list article').count(),expected);}finally{await s.context.close();}
+});
 await browser.close();
 const report={checked_at:new Date().toISOString(),base,scope:'Synthetic browser acceptance; not live collection or independent review',passed:results.filter(x=>x.passed).length,failed:results.filter(x=>!x.passed).length,results};
 await fs.writeFile(path.join(output,'results.json'),JSON.stringify(report,null,2));

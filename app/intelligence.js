@@ -42,10 +42,12 @@ function updateProfileUI() {
   document.querySelector('#profile-status').textContent = message;
   renderAssessments(); renderEvents(); render();
 }
+// Feed labels vary in spacing and case, e.g. "API/developer tool" vs "API / developer tool".
+const eventTypeKey = value => norm(value).replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ');
 function renderEvents() {
   const type = document.querySelector('#event-type').value;
   const query = norm(document.querySelector('#event-search').value);
-  const rows = state.events.filter(e=>(type==='All types'||e.event_type===type)&&(!query||norm(Object.values(e).join(' ')).includes(query)))
+  const rows = state.events.filter(e=>(type==='All types'||eventTypeKey(e.event_type)===eventTypeKey(type))&&(!query||norm(Object.values(e).join(' ')).includes(query)))
     .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   document.querySelector('#event-status').textContent = `${rows.length} changes shown. Dates are publisher announcement dates; NEW means detected in the latest scan. Baseline backfills are not marked new. ${state.extendedWarning || ''}`;
   document.querySelector('#event-list').innerHTML = rows.map(e=>{
